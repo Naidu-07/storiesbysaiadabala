@@ -1,16 +1,80 @@
-import React from 'react';
-import { Sparkles, MessageCircle, ArrowRight, Award } from 'lucide-react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { Sparkles } from 'lucide-react';
 import { siteConfig } from '../data/siteConfig';
-import { sendGeneralBooking } from '../utils/whatsapp';
+import { ResponsiveImage } from './ResponsiveImage';
+
+function parseStatValue(rawValue) {
+  const str = String(rawValue ?? '');
+  const match = str.match(/^(\d+)(.*)$/);
+  if (!match) return { target: 0, suffix: str, isNumeric: false };
+  return {
+    target: Number(match[1]),
+    suffix: match[2] || '',
+    isNumeric: true,
+  };
+}
 
 export const AboutSection = () => {
-  const handleScrollToContact = (e) => {
-    e.preventDefault();
-    const contactElem = document.getElementById('contact');
-    if (contactElem) {
-      contactElem.scrollIntoView({ behavior: 'smooth' });
+  const parsedStats = useMemo(
+    () => siteConfig.stats.map((stat) => ({ ...stat, ...parseStatValue(stat.value) })),
+    []
+  );
+
+  const [counts, setCounts] = useState(() => parsedStats.map(() => 0));
+  const hasAnimatedRef = useRef(false);
+  const statsRef = useRef(null);
+
+  useEffect(() => {
+    const node = statsRef.current;
+    if (!node || hasAnimatedRef.current) return undefined;
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
+      hasAnimatedRef.current = true;
+      setCounts(parsedStats.map((s) => s.target));
+      return undefined;
     }
-  };
+
+    let rafId = null;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting || hasAnimatedRef.current) return;
+        hasAnimatedRef.current = true;
+        observer.disconnect();
+
+        const durationMs = 1400;
+        const startTime = performance.now();
+
+        const tick = (now) => {
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / durationMs);
+          // Smooth ease-out cubic
+          const eased = 1 - Math.pow(1 - progress, 3);
+          setCounts(parsedStats.map((s) => Math.round(s.target * eased)));
+
+          if (progress < 1) {
+            rafId = window.requestAnimationFrame(tick);
+          } else {
+            setCounts(parsedStats.map((s) => s.target));
+            rafId = null;
+          }
+        };
+
+        rafId = window.requestAnimationFrame(tick);
+      },
+      { threshold: 0.15 }
+    );
+
+    observer.observe(node);
+
+    return () => {
+      observer.disconnect();
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [parsedStats]);
 
   return (
     <section id="about" className="section section-deep">
@@ -19,29 +83,27 @@ export const AboutSection = () => {
           {/* Left Column: Portrait Photograph */}
           <div className="about-photo-wrapper">
             <div className="about-photo-card">
-              <img
+              <ResponsiveImage
                 src={siteConfig.aboutStory.featuredImage}
                 alt={`${siteConfig.studio.photographerName} - Lead Photographer`}
+                sizes="(max-width: 992px) 100vw, 520px"
+                maxWidth={1280}
+                defaultWidth={768}
                 loading="lazy"
+                decoding="async"
               />
-
-              {/* Experience Floating Badge */}
-              <div className="about-experience-badge">
-                <div className="years">{siteConfig.stats[0]?.value || '8+'}</div>
-                <div className="label">Years of Craft</div>
-              </div>
             </div>
           </div>
 
-          {/* Right Column: Biography & Philosophy */}
+          {/* Right Column: Biography & Statistics Strip */}
           <div className="about-bio-content">
-            <span className="section-tag" style={{ marginBottom: '14px' }}>
+            <span className="section-tag about-tag">
               <Sparkles size={14} />
               <span>Behind the Lens</span>
             </span>
 
-            <h2 className="section-title" style={{ textAlign: 'left', marginBottom: '20px' }}>
-              Capturing Timeless Soul & Cinematic Poetry
+            <h2 className="section-title about-heading">
+              Capturing Timeless Soul &amp; Cinematic Poetry
             </h2>
 
             <blockquote className="about-quote">
@@ -59,37 +121,20 @@ export const AboutSection = () => {
               <span className="signature-title">{siteConfig.aboutStory.signatureTitle}</span>
             </div>
 
-            <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => sendGeneralBooking('About Section CTA')}
-              >
-                <MessageCircle size={18} />
-                <span>Let's Create Something Beautiful</span>
-              </button>
-
-              <a
-                href="#contact"
-                className="btn btn-secondary"
-                onClick={handleScrollToContact}
-              >
-                <span>Direct Studio Details</span>
-                <ArrowRight size={16} />
-              </a>
+            {/* Minimal Editorial Statistics Strip in place of CTA buttons */}
+            <div ref={statsRef} className="stats-strip-wrap">
+              <div className="stats-grid" aria-label="Studio Milestones and Statistics">
+                {parsedStats.map((stat, i) => (
+                  <div key={i} className="stat-card">
+                    <div className="stat-value">
+                      {stat.isNumeric ? `${counts[i]}${stat.suffix}` : stat.value}
+                    </div>
+                    <div className="stat-label">{stat.label}</div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-
-        {/* Customizable Statistics Grid */}
-        <div className="stats-grid" aria-label="Studio Milestones and Statistics">
-          {siteConfig.stats.map((stat, i) => (
-            <div key={i} className="stat-card">
-              <div className="stat-value">{stat.value}</div>
-              <div className="stat-label">{stat.label}</div>
-              <div className="stat-detail">{stat.detail}</div>
-            </div>
-          ))}
         </div>
       </div>
     </section>

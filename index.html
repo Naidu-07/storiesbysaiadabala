@@ -18,13 +18,33 @@
     />
     <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=80" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C5A880' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z'/><circle cx='12' cy='13' r='4'/></svg>" />
-    <!-- Google Fonts: Cormorant Garamond (Editorial Serif) & Plus Jakarta Sans (Clean Modern Sans) -->
+
+    <!-- Preload critical LCP hero image (responsive AVIF & WebP fallback) -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      href="./optimized/hero/hero_1-1280w.avif"
+      imagesrcset="./optimized/hero/hero_1-480w.avif 480w, ./optimized/hero/hero_1-768w.avif 768w, ./optimized/hero/hero_1-1280w.avif 1280w, ./optimized/hero/hero_1-1920w.avif 1920w, ./optimized/hero/hero_1-2048w.avif 2048w"
+      imagesizes="(max-width: 768px) 200vh, 100vw"
+      fetchpriority="high"
+    />
+
+    <!-- Google Fonts: non-render-blocking load with font-display=swap -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body>
     <div id="root"></div>

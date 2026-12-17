@@ -1,33 +1,40 @@
 import React, { useState, useEffect } from 'react';
-import { Camera, Menu, X, ArrowUpRight, MessageCircle, FolderOpen } from 'lucide-react';
+import { Menu, X, ArrowUpRight, MessageCircle, FolderOpen } from 'lucide-react';
 import { siteConfig } from '../data/siteConfig';
 import { sendGeneralBooking } from '../utils/whatsapp';
+import { resolvePublicUrl } from '../utils/imageHelper';
 
 const COLLECTIONS_DRIVE_URL =
   'https://drive.google.com/drive/folders/1Klo1c0d8sgerQwDAcR86MSGE5p4JqbPZ';
+const BRAND_LOGO_URL = resolvePublicUrl('/images/logo.png');
 
-export const Navbar = ({ activeSection }) => {
+export const Navbar = React.memo(({ activeSection }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
+    let rafId = null;
     const handleScroll = () => {
-      if (window.scrollY > 40) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        const scrolled = window.scrollY > 40;
+        setIsScrolled((prev) => (prev !== scrolled ? scrolled : prev));
+      });
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   // 'About' removed for a cleaner, balanced navbar layout
   const navLinks = [
     { name: 'Home', href: '#home' },
-    { name: 'Portfolio', href: '#portfolio' },
-    { name: 'Services', href: '#services' },
+    { name: 'Services', href: '#portfolio' },
     { name: 'Pricing', href: '#pricing' },
     { name: 'Contact', href: '#contact' },
   ];
@@ -52,8 +59,15 @@ export const Navbar = ({ activeSection }) => {
             onClick={(e) => handleLinkClick(e, '#home')}
             aria-label={`${siteConfig.studio.name} Home`}
           >
-            <span className="nav-brand-title">{siteConfig.studio.name}</span>
-            <span className="nav-brand-subtitle">Photography</span>
+            <img
+              src={BRAND_LOGO_URL}
+              alt={siteConfig.studio.name}
+              width={640}
+              height={159}
+              className="nav-brand-logo"
+              decoding="async"
+              fetchpriority="high"
+            />
           </a>
 
           {/* Desktop Navigation Links */}
@@ -194,4 +208,6 @@ export const Navbar = ({ activeSection }) => {
       </aside>
     </>
   );
-};
+});
+
+Navbar.displayName = 'Navbar';

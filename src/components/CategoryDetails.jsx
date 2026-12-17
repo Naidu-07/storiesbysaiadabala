@@ -1,20 +1,31 @@
-import React, { useState, useEffect } from 'react';
-import { X, MessageCircle, Check, ArrowRight, MapPin, Calendar, Sparkles } from 'lucide-react';
+import React, { useState, useEffect, useMemo, useCallback, useRef, Suspense } from 'react';
+import { X, MessageCircle, MapPin, Calendar, Sparkles, Maximize2, ArrowUpRight, Clock } from 'lucide-react';
 import { ProjectGallery } from './ProjectGallery';
-import { Lightbox } from './Lightbox';
+import { ResponsiveImage } from './ResponsiveImage';
 import { sendCategoryEnquiry, sendPackageEnquiry } from '../utils/whatsapp';
+
+const Lightbox = React.lazy(() =>
+  import('./Lightbox').then((m) => ({ default: m.Lightbox }))
+);
 
 export const CategoryDetails = ({ category, onClose }) => {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
+  const [mobileActivePhotoIdx, setMobileActivePhotoIdx] = useState(0);
+  const [selectedMobilePkgIdx, setSelectedMobilePkgIdx] = useState(null);
+  const modalOverlayRef = useRef(null);
+  const modalContentRef = useRef(null);
+  const filmstripTrackRef = useRef(null);
+  const mobileTouchStartXRef = useRef(null);
+  const pkgDetailRef = useRef(null);
 
   // Combine all images from projects within this category
-  const allImages = category?.projects
-    ? category.projects.flatMap((p) => p.images || [])
-    : [];
+  const allImages = useMemo(
+    () => (category?.projects ? category.projects.flatMap((p) => p.images || []) : []),
+    [category]
+  );
 
   useEffect(() => {
-    // Lock body scroll while modal is active
     document.body.classList.add('modal-open');
 
     const handleEsc = (e) => {
@@ -30,24 +41,83 @@ export const CategoryDetails = ({ category, onClose }) => {
     };
   }, [onClose, lightboxOpen]);
 
-  if (!category) return null;
+  useEffect(() => {
+    setMobileActivePhotoIdx(0);
+    setSelectedMobilePkgIdx(null);
+    if (filmstripTrackRef.current) {
+      filmstripTrackRef.current.scrollTo({ left: 0, behavior: 'auto' });
+    }
+  }, [category]);
 
-  const handlePhotoClick = (index) => {
+  useEffect(() => {
+    if (selectedMobilePkgIdx === null) return undefined;
+    const timer = window.setTimeout(() => {
+      const detailEl = pkgDetailRef.current;
+      const cardEl = modalContentRef.current;
+      if (!detailEl) return;
+      if (cardEl && cardEl.scrollHeight > cardEl.clientHeight) {
+        const targetTop = detailEl.offsetTop + detailEl.offsetHeight - cardEl.clientHeight + 16;
+        cardEl.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+      } else {
+        detailEl.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      }
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [selectedMobilePkgIdx]);
+
+  const selectMobilePhoto = useCallback((idx) => {
+    if (allImages.length === 0) return;
+    const clamped = Math.max(0, Math.min(idx, allImages.length - 1));
+    setMobileActivePhotoIdx(clamped);
+    const track = filmstripTrackRef.current;
+    const thumb = track?.children?.[clamped];
+    if (thumb?.scrollIntoView) {
+      thumb.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+    }
+  }, [allImages.length]);
+
+  const handleMobileHeroTouchStart = useCallback((e) => {
+    mobileTouchStartXRef.current = e.touches?.[0]?.clientX ?? null;
+  }, []);
+
+  const handleMobileHeroTouchEnd = useCallback((e) => {
+    if (mobileTouchStartXRef.current === null) return;
+    const endX = e.changedTouches?.[0]?.clientX;
+    if (typeof endX !== 'number') return;
+    const deltaX = endX - mobileTouchStartXRef.current;
+    mobileTouchStartXRef.current = null;
+    if (Math.abs(deltaX) > 40 && allImages.length > 1) {
+      if (deltaX < 0) {
+        selectMobilePhoto((mobileActivePhotoIdx + 1) % allImages.length);
+      } else {
+        selectMobilePhoto((mobileActivePhotoIdx - 1 + allImages.length) % allImages.length);
+      }
+    }
+  }, [allImages.length, mobileActivePhotoIdx, selectMobilePhoto]);
+
+  const handlePhotoClick = useCallback((index) => {
     setLightboxIndex(index);
     setLightboxOpen(true);
-  };
+  }, []);
 
-  const handleNextPhoto = () => {
+  const handleNextPhoto = useCallback(() => {
     setLightboxIndex((prev) => (prev + 1) % allImages.length);
-  };
+  }, [allImages.length]);
 
-  const handlePrevPhoto = () => {
+  const handlePrevPhoto = useCallback(() => {
     setLightboxIndex((prev) => (prev - 1 + allImages.length) % allImages.length);
-  };
+  }, [allImages.length]);
+
+  const handleCloseLightbox = useCallback(() => {
+    setLightboxOpen(false);
+  }, []);
+
+  if (!category) return null;
 
   return (
     <>
       <div
+        ref={modalOverlayRef}
         className="category-modal-overlay"
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
@@ -56,37 +126,204 @@ export const CategoryDetails = ({ category, onClose }) => {
         aria-modal="true"
         aria-label={`${category.title} Details`}
       >
-        <div className="category-modal-content">
-          {/* Close Button */}
-          <button
-            type="button"
-            className="category-modal-close-btn"
-            onClick={onClose}
-            aria-label="Close Details Modal"
-          >
-            <X size={24} />
-          </button>
-
-          {/* Category Banner Hero */}
+        <div ref={modalContentRef} className="category-modal-content">
+          {/* Category Banner Hero (Desktop: full banner; Mobile: clean title + separate close button) */}
           <div className="category-modal-hero">
-            <img src={category.coverImage} alt={category.title} />
+            <ResponsiveImage
+              src={category.coverImage}
+              alt={category.title}
+              className="category-modal-cover-img"
+              sizes="(max-width: 1100px) 100vw, 1100px"
+              maxWidth={1920}
+              defaultWidth={1280}
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+            />
             <div className="category-modal-hero-overlay">
-              <span className="section-tag" style={{ marginBottom: '8px' }}>
+              <span className="section-tag category-modal-hero-tag" style={{ marginBottom: '8px' }}>
                 <Sparkles size={14} />
                 <span>Featured Collection</span>
               </span>
-              <h2 style={{ fontSize: 'clamp(2rem, 4vw, 3.2rem)', color: '#ffffff' }}>
+              <h2 className="category-modal-title">
                 {category.title}
               </h2>
-              <p style={{ color: 'var(--text-light)', fontSize: '1.1rem', maxWidth: '640px' }}>
+              <p className="category-modal-hero-tagline" style={{ color: 'var(--text-light)', fontSize: '1.1rem', maxWidth: '640px' }}>
                 {category.tagline}
               </p>
             </div>
+
+            {/* Close Button (absolute on Desktop, flex item on Mobile so it never mixes with title) */}
+            <button
+              type="button"
+              className="category-modal-close-btn"
+              onClick={onClose}
+              aria-label="Close Details Modal"
+            >
+              <X size={24} />
+            </button>
           </div>
 
           <div className="category-modal-body">
-            {/* Description & WhatsApp Quick CTA */}
+            {/* Mobile Filmstrip Showcase & Packages Grid (Visible only <= 768px) */}
+            <div className="category-mobile-filmstrip-view">
+              {allImages.length > 0 && (() => {
+                const activeImg = allImages[mobileActivePhotoIdx] || allImages[0];
+                return (
+                  <div className="category-mobile-filmstrip">
+                    <div
+                      className="category-mobile-featured-frame"
+                      onClick={() => handlePhotoClick(mobileActivePhotoIdx)}
+                      onTouchStart={handleMobileHeroTouchStart}
+                      onTouchEnd={handleMobileHeroTouchEnd}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handlePhotoClick(mobileActivePhotoIdx);
+                        }
+                      }}
+                      aria-label={`Inspect photo ${mobileActivePhotoIdx + 1} of ${allImages.length} in full screen`}
+                    >
+                      <ResponsiveImage
+                        key={activeImg.id || activeImg.url}
+                        src={activeImg.url}
+                        alt={activeImg.alt || category.title}
+                        className="category-mobile-featured-img"
+                        sizes="(max-width: 768px) 92vw, 600px"
+                        maxWidth={1280}
+                        defaultWidth={768}
+                        loading="eager"
+                        decoding="async"
+                      />
+                      <span className="category-mobile-featured-pill" aria-hidden="true">
+                        <Maximize2 size={14} />
+                      </span>
+                    </div>
+
+                    {allImages.length > 1 && (
+                      <div
+                        ref={filmstripTrackRef}
+                        className="category-mobile-thumbs-strip"
+                        role="tablist"
+                        aria-label="Gallery Thumbnails"
+                      >
+                        {allImages.map((img, idx) => {
+                          const isActive = idx === mobileActivePhotoIdx;
+                          return (
+                            <button
+                              key={img.id || idx}
+                              type="button"
+                              role="tab"
+                              aria-selected={isActive}
+                              className={`category-mobile-thumb-btn ${isActive ? 'is-active' : ''}`}
+                              onClick={() => selectMobilePhoto(idx)}
+                              aria-label={`View photo ${idx + 1} of ${allImages.length}`}
+                            >
+                              <ResponsiveImage
+                                src={img.url}
+                                alt={img.alt || `${category.title} ${idx + 1}`}
+                                className="category-mobile-thumb-img"
+                                sizes="96px"
+                                maxWidth={480}
+                                defaultWidth={480}
+                                loading={idx < 6 ? 'eager' : 'lazy'}
+                                decoding="async"
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
+              {category.samplePackages && category.samplePackages.length > 0 && (
+                <div className="category-mobile-packages-section">
+                  <div className="category-mobile-packages-head">
+                    <span>The Packages</span>
+                    <span>
+                      {String(category.samplePackages.length).padStart(2, '0')}{' '}
+                      {category.samplePackages.length === 1 ? 'Option' : 'Options'}
+                    </span>
+                  </div>
+
+                  <div
+                    className={`category-mobile-packages-grid ${
+                      category.samplePackages.length === 1 ? 'is-single' : ''
+                    }`}
+                  >
+                    {category.samplePackages.map((pkg, idx) => {
+                      const isSelected = selectedMobilePkgIdx === idx;
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          className={`category-mobile-pkg-card ${isSelected ? 'is-selected' : ''}`}
+                          onClick={() =>
+                            setSelectedMobilePkgIdx((prev) => (prev === idx ? null : idx))
+                          }
+                          aria-expanded={isSelected}
+                        >
+                          <div className="category-mobile-pkg-card-top">
+                            <span className="category-mobile-pkg-card-name">{pkg.name}</span>
+                            <span className="category-mobile-pkg-card-price">{pkg.price}</span>
+                          </div>
+                          <div className="category-mobile-pkg-card-foot">
+                            <span>Details</span>
+                            <ArrowUpRight size={13} />
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {selectedMobilePkgIdx !== null && category.samplePackages[selectedMobilePkgIdx] && (() => {
+                    const activePkg = category.samplePackages[selectedMobilePkgIdx];
+                    return (
+                      <div ref={pkgDetailRef} className="category-mobile-pkg-detail-box">
+                        <div className="category-mobile-pkg-detail-head">
+                          <div>
+                            <div className="category-mobile-pkg-detail-name">{activePkg.name}</div>
+                            <div className="category-mobile-pkg-detail-duration">
+                              <Clock size={13} />
+                              <span>{activePkg.duration}</span>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            className="category-mobile-pkg-detail-close"
+                            onClick={() => setSelectedMobilePkgIdx(null)}
+                            aria-label="Close package details"
+                          >
+                            <X size={15} />
+                          </button>
+                        </div>
+
+                        <p className="category-mobile-pkg-detail-desc">{activePkg.deliverables}</p>
+
+                        <button
+                          type="button"
+                          className="btn btn-outline-gold btn-sm category-package-cta"
+                          onClick={() =>
+                            sendPackageEnquiry(activePkg.name, category.title, activePkg.price)
+                          }
+                        >
+                          <MessageCircle size={15} />
+                          <span>Enquire About {activePkg.name}</span>
+                        </button>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+            </div>
+
+            {/* Description & WhatsApp Quick CTA (Desktop only; hidden on mobile <= 768px) */}
             <div
+              className="category-modal-about"
               style={{
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -119,10 +356,10 @@ export const CategoryDetails = ({ category, onClose }) => {
               </button>
             </div>
 
-            {/* Sample Pricing Packages for this specific category */}
+            {/* Sample Pricing Packages */}
             {category.samplePackages && category.samplePackages.length > 0 && (
-              <div style={{ marginBottom: '48px' }}>
-                <div style={{ marginBottom: '20px' }}>
+              <div className="category-packages-section" style={{ marginBottom: '48px' }}>
+                <div className="category-modal-packages-header" style={{ marginBottom: '20px' }}>
                   <span className="section-tag">Sample Packages</span>
                   <h3 style={{ fontSize: '1.6rem' }}>Available Service Tiers</h3>
                   <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
@@ -130,6 +367,7 @@ export const CategoryDetails = ({ category, onClose }) => {
                   </p>
                 </div>
 
+                {/* Desktop Packages Grid (Unchanged) */}
                 <div className="category-modal-packages-grid">
                   {category.samplePackages.map((pkg, i) => (
                     <div key={i} className="category-package-card">
@@ -155,9 +393,9 @@ export const CategoryDetails = ({ category, onClose }) => {
               </div>
             )}
 
-            {/* Previous Work Gallery */}
-            <div>
-              <div style={{ marginBottom: '24px' }}>
+            {/* Previous Work Gallery (Desktop only; mobile uses filmstrip above) */}
+            <div className="category-modal-desktop-gallery">
+              <div className="category-modal-gallery-header" style={{ marginBottom: '24px' }}>
                 <span className="section-tag">Curated Portfolio</span>
                 <h3 style={{ fontSize: '1.6rem' }}>Previous Projects & Captured Moments</h3>
                 <p style={{ fontSize: '0.92rem', color: 'var(--text-muted)' }}>
@@ -166,8 +404,9 @@ export const CategoryDetails = ({ category, onClose }) => {
               </div>
 
               {category.projects && category.projects.map((proj) => (
-                <div key={proj.id} style={{ marginBottom: '40px' }}>
+                <div key={proj.id} className="category-project-block" style={{ marginBottom: '40px' }}>
                   <div
+                    className="category-project-meta"
                     style={{
                       display: 'flex',
                       alignItems: 'center',
@@ -176,9 +415,11 @@ export const CategoryDetails = ({ category, onClose }) => {
                       marginBottom: '16px'
                     }}
                   >
-                    <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem' }}>
-                      {proj.title}
-                    </h4>
+                    {proj.title && (
+                      <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem' }}>
+                        {proj.title}
+                      </h4>
+                    )}
                     {proj.location && (
                       <span
                         style={{
@@ -209,15 +450,15 @@ export const CategoryDetails = ({ category, onClose }) => {
                     )}
                   </div>
                   {proj.summary && (
-                    <p style={{ fontSize: '0.92rem', marginBottom: '18px', maxWidth: '780px' }}>
+                    <p className="category-project-summary" style={{ fontSize: '0.92rem', marginBottom: '18px', maxWidth: '780px' }}>
                       {proj.summary}
                     </p>
                   )}
 
                   <ProjectGallery
                     images={proj.images}
+                    scrollRootRef={modalOverlayRef}
                     onPhotoClick={(idx) => {
-                      // Find index in combined allImages array
                       const img = proj.images[idx];
                       const overallIdx = allImages.findIndex((item) => item.id === img.id);
                       handlePhotoClick(overallIdx !== -1 ? overallIdx : 0);
@@ -227,8 +468,9 @@ export const CategoryDetails = ({ category, onClose }) => {
               ))}
             </div>
 
-            {/* Bottom Modal Action */}
+            {/* Bottom Modal Action (Desktop only; hidden on mobile <= 768px) */}
             <div
+              className="category-modal-bottom-cta"
               style={{
                 marginTop: '40px',
                 paddingTop: '30px',
@@ -262,15 +504,19 @@ export const CategoryDetails = ({ category, onClose }) => {
         </div>
       </div>
 
-      {/* Lightbox for full screen inspection */}
-      <Lightbox
-        isOpen={lightboxOpen}
-        images={allImages}
-        currentIndex={lightboxIndex}
-        onClose={() => setLightboxOpen(false)}
-        onNext={handleNextPhoto}
-        onPrev={handlePrevPhoto}
-      />
+      {/* Lightbox for full screen inspection (Lazy-loaded) */}
+      {lightboxOpen && (
+        <Suspense fallback={null}>
+          <Lightbox
+            isOpen={lightboxOpen}
+            images={allImages}
+            currentIndex={lightboxIndex}
+            onClose={handleCloseLightbox}
+            onNext={handleNextPhoto}
+            onPrev={handlePrevPhoto}
+          />
+        </Suspense>
+      )}
     </>
   );
 };

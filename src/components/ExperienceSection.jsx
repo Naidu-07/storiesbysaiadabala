@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sliders, Camera, Award } from 'lucide-react';
+import { Sliders } from 'lucide-react';
 import { siteConfig } from '../data/siteConfig';
 
 export const ExperienceSection = () => {

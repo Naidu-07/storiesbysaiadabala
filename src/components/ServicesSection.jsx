@@ -1,47 +1,21 @@
-import React from 'react';
-import {
-  Camera,
-  Video,
-  Heart,
-  Sun,
-  Sparkles,
-  Users,
-  PartyPopper,
-  UserCheck,
-  Sliders,
-  Film,
-  Check,
-  MessageCircle,
-  ArrowRight
-} from 'lucide-react';
+import React, { useState, useCallback } from 'react';
+import { Sparkles, Check, ChevronDown } from 'lucide-react';
 import { servicesData } from '../data/servicesData';
-import { portfolioCategories } from '../data/portfolioData';
-import { sendPackageEnquiry } from '../utils/whatsapp';
 
-// Map icon string name to Lucide Icon component
-const iconMap = {
-  Camera,
-  Video,
-  Heart,
-  Sun,
-  Sparkles,
-  Users,
-  PartyPopper,
-  UserCheck,
-  Sliders,
-  Film,
-};
+export const ServicesSection = () => {
+  const [openIds, setOpenIds] = useState(() => new Set());
 
-export const ServicesSection = ({ onSelectCategory }) => {
-  const handleViewPortfolio = (categorySlug) => {
-    if (onSelectCategory && categorySlug) {
-      onSelectCategory(categorySlug);
-    }
-    const portfolioElem = document.getElementById('portfolio');
-    if (portfolioElem) {
-      portfolioElem.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  const toggleService = useCallback((id) => {
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  }, []);
 
   return (
     <section id="services" className="section section-dark">
@@ -58,55 +32,45 @@ export const ServicesSection = ({ onSelectCategory }) => {
           </p>
         </div>
 
-        {/* Services Grid */}
-        <div className="services-grid">
+        {/* Services Dropdown Accordion */}
+        <div className="services-accordion-list">
           {servicesData.map((service) => {
-            const IconComponent = iconMap[service.icon] || Camera;
+            const isOpen = openIds.has(service.id);
+            const panelId = `service-panel-${service.id}`;
 
             return (
-              <article key={service.id} className="service-card">
-                <div className="service-card-media">
-                  <div className="service-card-icon-badge" aria-hidden="true">
+              <div
+                key={service.id}
+                className={`service-accordion-item ${isOpen ? 'is-open' : ''}`}
+              >
+                <button
+                  type="button"
+                  className="service-accordion-trigger"
+                  onClick={() => toggleService(service.id)}
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                >
+                  <h3 className="service-accordion-title">{service.title}</h3>
+                  <ChevronDown
+                    size={20}
+                    className="service-accordion-chevron"
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {isOpen && (
+                  <div id={panelId} className="service-accordion-panel">
+                    <ul className="service-deliverables-list" aria-label={`${service.title} inclusions`}>
+                      {service.deliverables.map((item, i) => (
+                        <li key={i} className="service-deliverable-item">
+                          <Check size={15} />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                </div>
-
-                <div className="service-card-body">
-                  <h3 className="service-card-title">{service.title}</h3>
-                  <div className="service-card-tagline">{service.tagline}</div>
-                  <p className="service-card-desc">{service.description}</p>
-
-                  <ul className="service-deliverables-list" aria-label="Key inclusions">
-                    {service.deliverables.map((item, i) => (
-                      <li key={i} className="service-deliverable-item">
-                        <Check size={15} />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="service-card-actions">
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      onClick={() => handleViewPortfolio(service.categorySlug)}
-                    >
-                      <span>View Portfolio</span>
-                      <ArrowRight size={14} />
-                    </button>
-
-                    <button
-                      type="button"
-                      className="btn btn-outline-gold btn-sm"
-                      onClick={() =>
-                        sendPackageEnquiry('Custom Service Commission', service.title, 'Bespoke Quote')
-                      }
-                    >
-                      <MessageCircle size={14} />
-                      <span>Get a Quote</span>
-                    </button>
-                  </div>
-                </div>
-              </article>
+                )}
+              </div>
             );
           })}
         </div>

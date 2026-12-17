@@ -1,43 +1,86 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { ChevronLeft, ChevronRight, MessageCircle, ArrowRight, Play, Pause } from 'lucide-react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { ChevronLeft, ChevronRight, MessageCircle, ArrowRight, ArrowDown } from 'lucide-react';
 import { siteConfig } from '../data/siteConfig';
 import { sendGeneralBooking } from '../utils/whatsapp';
+import { ResponsiveImage } from './ResponsiveImage';
+import { canPrefetch } from '../utils/imageHelper';
+
+function renderHeroTitle(title) {
+  const words = title.trim().split(/\s+/);
+  if (words.length <= 2) {
+    return title;
+  }
+  const splitIndex = words.length - 2;
+  const leadText = words.slice(0, splitIndex).join(' ');
+  const accentText = words.slice(splitIndex).join(' ');
+  return (
+    <>
+      {leadText}{' '}
+      <span className="hero-title-accent">{accentText}</span>
+    </>
+  );
+}
 
 export const HeroSlider = ({ onSelectCategory }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
   const [videoErrors, setVideoErrors] = useState({});
+  // Track slides that have been activated or queued for background load so hidden slides don't block LCP
+  const [loadedSlides, setLoadedSlides] = useState(() => new Set([0]));
   const timerRef = useRef(null);
+  const touchStartXRef = useRef(null);
   const totalSlides = siteConfig.heroSlides.length;
 
-  const currentData = siteConfig.heroSlides[currentSlide];
+  const markSlideLoaded = useCallback((idx) => {
+    setLoadedSlides((prev) => {
+      if (prev.has(idx)) return prev;
+      const next = new Set(prev);
+      next.add(idx);
+      return next;
+    });
+  }, []);
 
-  // Auto transition every 7 seconds
+  // Ensure active slide is always marked loaded
   useEffect(() => {
-    // Respect prefers-reduced-motion
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion || isPaused) return;
+    markSlideLoaded(currentSlide);
+  }, [currentSlide, markSlideLoaded]);
 
-    timerRef.current = setInterval(() => {
+  // Mount the next upcoming slide shortly before 3s transition (respecting Save-Data) without duplicate prefetch
+  useEffect(() => {
+    if (!canPrefetch()) return undefined;
+    const nextIdx = (currentSlide + 1) % totalSlides;
+    if (loadedSlides.has(nextIdx)) return undefined;
+
+    const timer = window.setTimeout(() => {
+      markSlideLoaded(nextIdx);
+    }, 1800);
+
+    return () => window.clearTimeout(timer);
+  }, [currentSlide, totalSlides, loadedSlides, markSlideLoaded]);
+
+  // Auto transition every 3 seconds reliably across desktop and mobile
+  useEffect(() => {
+    if (totalSlides <= 1) return undefined;
+
+    timerRef.current = window.setTimeout(() => {
       setCurrentSlide((prev) => (prev + 1) % totalSlides);
-    }, 5000);
+    }, 3000);
 
-    return () => clearInterval(timerRef.current);
-  }, [currentSlide, isPaused, totalSlides]);
+    return () => window.clearTimeout(timerRef.current);
+  }, [currentSlide, totalSlides]);
 
-  const goToNext = () => {
+  const goToNext = useCallback(() => {
     setCurrentSlide((prev) => (prev + 1) % totalSlides);
-  };
+  }, [totalSlides]);
 
-  const goToPrev = () => {
+  const goToPrev = useCallback(() => {
     setCurrentSlide((prev) => (prev - 1 + totalSlides) % totalSlides);
-  };
+  }, [totalSlides]);
 
-  const handleVideoError = (slideId) => {
+  const handleVideoError = useCallback((slideId) => {
     setVideoErrors((prev) => ({ ...prev, [slideId]: true }));
-  };
+  }, []);
 
-  const handleExploreClick = (categoryTarget) => {
+  const handleExploreClick = useCallback((categoryTarget) => {
     if (categoryTarget && onSelectCategory) {
       onSelectCategory(categoryTarget);
     }
@@ -45,51 +88,83 @@ export const HeroSlider = ({ onSelectCategory }) => {
     if (portfolioElem) {
       portfolioElem.scrollIntoView({ behavior: 'smooth' });
     }
-  };
+  }, [onSelectCategory]);
+
+  const handleScrollDown = useCallback(() => {
+    const nextSection = document.getElementById('about') || document.getElementById('portfolio');
+    if (nextSection) {
+      nextSection.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, []);
+
+  const handleTouchStart = useCallback((e) => {
+    touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
+  }, []);
+
+  const handleTouchEnd = useCallback((e) => {
+    if (touchStartXRef.current === null) return;
+    const endX = e.changedTouches?.[0]?.clientX;
+    if (typeof endX !== 'number') return;
+    const deltaX = endX - touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (Math.abs(deltaX) > 45) {
+      if (deltaX < 0) goToNext();
+      else goToPrev();
+    }
+  }, [goToNext, goToPrev]);
 
   return (
     <section
       id="home"
       className="hero-slider"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
       aria-label="Cinematic Photography Portfolio Showcase"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
     >
       {siteConfig.heroSlides.map((slide, index) => {
         const isActive = index === currentSlide;
         const hasVideoError = videoErrors[slide.id];
+        const shouldMountMedia = loadedSlides.has(index);
+        const showFallbackImg = hasVideoError || !slide.videoUrl;
 
         return (
           <div
             key={slide.id}
-            className={`hero-slide ${isActive ? 'active' : ''}`}
+            className={`hero-slide hero-slide-${slide.id} ${isActive ? 'active' : ''}`}
             aria-hidden={!isActive}
           >
             {/* Background Media: Video with Fallback Image */}
             <div className="hero-media-wrapper">
-              {!hasVideoError && slide.videoUrl ? (
+              {shouldMountMedia && !hasVideoError && slide.videoUrl ? (
                 <video
                   className="hero-video"
                   src={slide.videoUrl}
-                  autoPlay
+                  autoPlay={isActive}
                   loop
                   muted
                   playsInline
+                  preload={isActive ? 'auto' : 'metadata'}
                   onError={() => handleVideoError(slide.id)}
                   poster={slide.fallbackImage}
                 />
               ) : null}
 
-              {/* Fallback Image is always present underneath or if video failed/loading */}
-              <img
-                src={slide.fallbackImage}
-                alt={slide.title}
-                className="hero-fallback-img"
-                loading={index === 0 ? 'eager' : 'lazy'}
-                style={{
-                  display: hasVideoError || !slide.videoUrl ? 'block' : 'none'
-                }}
-              />
+              {shouldMountMedia && (
+                <ResponsiveImage
+                  src={slide.fallbackImage}
+                  alt={slide.title}
+                  className="hero-fallback-img"
+                  sizes="(max-width: 768px) 200vh, 100vw"
+                  maxWidth={2560}
+                  defaultWidth={2048}
+                  loading="eager"
+                  decoding={index === 0 ? 'sync' : 'async'}
+                  fetchPriority={index === 0 ? 'high' : 'low'}
+                  style={{
+                    display: showFallbackImg ? 'block' : 'none'
+                  }}
+                />
+              )}
             </div>
 
             {/* Dark Cinematic Vignette & Gradient Overlay */}
@@ -102,7 +177,7 @@ export const HeroSlider = ({ onSelectCategory }) => {
                   <span>{slide.tag}</span>
                 </span>
 
-                <h1 className="hero-title">{slide.title}</h1>
+                <h1 className="hero-title">{renderHeroTitle(slide.title)}</h1>
 
                 <p className="hero-subtitle">{slide.subtitle}</p>
 
@@ -137,7 +212,10 @@ export const HeroSlider = ({ onSelectCategory }) => {
           {/* Slide Counter (e.g. 01 / 04) */}
           <div className="hero-slide-counter">
             <span className="current-num">0{currentSlide + 1}</span>
-            <span className="total-num">/ 0{totalSlides}</span>
+            <span className="total-num">
+              <span className="counter-sep-desktop">/</span>
+              <span className="counter-sep-mobile">—</span> 0{totalSlides}
+            </span>
           </div>
 
           {/* Pagination Bars */}
@@ -157,7 +235,7 @@ export const HeroSlider = ({ onSelectCategory }) => {
             ))}
           </div>
 
-          {/* Previous / Next Arrow Controls */}
+          {/* Previous / Next Arrow Controls (Desktop) & Scroll Down (Mobile) */}
           <div className="hero-arrows">
             <button
               type="button"
@@ -176,6 +254,14 @@ export const HeroSlider = ({ onSelectCategory }) => {
               <ChevronRight size={22} />
             </button>
           </div>
+          <button
+            type="button"
+            className="hero-mobile-scroll-btn"
+            onClick={handleScrollDown}
+            aria-label="Scroll to next section"
+          >
+            <ArrowDown size={20} strokeWidth={1.6} />
+          </button>
         </div>
       </div>
     </section>

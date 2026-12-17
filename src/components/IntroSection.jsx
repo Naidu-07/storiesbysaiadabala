@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { siteConfig } from '../data/siteConfig';
+import { ResponsiveImage } from './ResponsiveImage';
 
 export const IntroSection = () => {
   const handleScrollToAbout = (e) => {
@@ -50,10 +51,14 @@ export const IntroSection = () => {
           {/* Right Visual Mosaic */}
           <div className="intro-gallery-mosaic">
             <div className="intro-featured-card">
-              <img
+              <ResponsiveImage
                 src={siteConfig.aboutStory.featuredImage}
                 alt="Lead photographer in action"
+                sizes="(max-width: 576px) 100vw, (max-width: 992px) 90vw, 480px"
+                maxWidth={1280}
+                defaultWidth={768}
                 loading="lazy"
+                decoding="async"
               />
             </div>
 
@@ -63,7 +68,10 @@ export const IntroSection = () => {
                   <img
                     src={imgUrl}
                     alt={`Studio craft detail ${i + 1}`}
+                    width={600}
+                    height={400}
                     loading="lazy"
+                    decoding="async"
                   />
                 </div>
               ))}

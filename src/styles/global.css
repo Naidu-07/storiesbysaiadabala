@@ -133,6 +133,19 @@ img, video {
   height: auto;
 }
 
+picture.responsive-picture {
+  display: contents;
+}
+
+/* Skip offscreen layout & paint work for static below-the-fold sections */
+#about,
+#pricing,
+#social-gallery,
+#contact {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 680px;
+}
+
 /* Global Container */
 .container {
   width: 100%;

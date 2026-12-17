@@ -90,7 +90,7 @@ export const siteConfig = {
       primaryCta: "Discover Pre-Wedding Film",
       categoryTarget: "pre-wedding-photography",
       // videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-couple-in-love-walking-together-on-the-beach-at-sunset-42897-large.mp4",
-      fallbackImage: "/images/hero/hero_3.jpeg",
+      fallbackImage: "/images/portfolio/prewedding/pre_cover.jpeg",
       accent: "#E5C392",
     },
     {
@@ -111,9 +111,7 @@ export const siteConfig = {
     heading: "Behind the Lens",
     quote: "“Photography is not about mere recording; it is an emotional preservation of light, feeling, and soul that outlives time.”",
     paragraphs: [
-      "Founded with an obsessive dedication to visual storytelling, STORIES BY SAI ADABALA brings together cinematic scale and intimate documentary sensitivity. Over the past 8+ years, we have had the privilege of capturing extraordinary weddings, heritage celebrations, and bespoke portraits across India and international destinations.",
-      "Our style balances classic European editorial aesthetics with the vibrant, emotional energy of cultural celebrations. We believe the most powerful images happen when people are completely immersed in their moments — unposed, genuine, and luminous.",
-      "From state-of-the-art Sony FX & Alpha cinema rigs to custom hand-crafted color palettes, every single frame is treated with meticulous artistry, ensuring your heirlooms look as breathtaking fifty years from now as they do today."
+      "With over 8+ years capturing weddings and bespoke portraits across India and beyond, STORIES BY SAI ADABALA blends editorial elegance with genuine, unposed emotion to create timeless visual heirlooms."
     ],
     signatureName: "SAI ADABALA",
     signatureTitle: "Founder & Creative Director",

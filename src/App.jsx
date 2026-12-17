@@ -1,49 +1,124 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef, Suspense } from 'react';
 import { Navbar } from './components/Navbar';
 import { HeroSlider } from './components/HeroSlider';
-import { IntroSection } from './components/IntroSection';
 import { PortfolioSection } from './components/PortfolioSection';
-import { ServicesSection } from './components/ServicesSection';
-import { AboutSection } from './components/AboutSection';
-import { ExperienceSection } from './components/ExperienceSection';
-import { PricingSection } from './components/PricingSection';
-import { WhyChooseMe } from './components/WhyChooseMe';
-import { TestimonialsSection } from './components/TestimonialsSection';
-import { SocialGallery } from './components/SocialGallery';
-import { ContactSection } from './components/ContactSection';
-import { Footer } from './components/Footer';
 import { WhatsAppButton } from './components/WhatsAppButton';
+
+const AboutSection = React.lazy(() =>
+  import('./components/AboutSection').then((m) => ({ default: m.AboutSection }))
+);
+const PricingSection = React.lazy(() =>
+  import('./components/PricingSection').then((m) => ({ default: m.PricingSection }))
+);
+const SocialGallery = React.lazy(() =>
+  import('./components/SocialGallery').then((m) => ({ default: m.SocialGallery }))
+);
+const ContactSection = React.lazy(() =>
+  import('./components/ContactSection').then((m) => ({ default: m.ContactSection }))
+);
+const Footer = React.lazy(() =>
+  import('./components/Footer').then((m) => ({ default: m.Footer }))
+);
+
+const NAV_SECTION_IDS = ['home', 'portfolio', 'about', 'pricing', 'contact'];
+
+/**
+ * Defers hydrating far-below-the-fold lazy sections until the user approaches them
+ * (keeping anchor IDs in the DOM so #nav scrolling always works instantaneously).
+ */
+const DeferredSection = ({ id, className = 'section section-dark', minHeight = 520, children }) => {
+  const [shouldRender, setShouldRender] = useState(false);
+  const holderRef = useRef(null);
+
+  useEffect(() => {
+    if (shouldRender) return undefined;
+    const node = holderRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setShouldRender(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShouldRender(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '700px 0px', threshold: 0 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [shouldRender]);
+
+  if (shouldRender) {
+    return (
+      <Suspense fallback={<section id={id} className={className} style={{ minHeight }} />}>
+        {children}
+      </Suspense>
+    );
+  }
+
+  return <section ref={holderRef} id={id} className={className} style={{ minHeight }} />;
+};
 
 export function App() {
   const [activeSection, setActiveSection] = useState('home');
   const [targetCategory, setTargetCategory] = useState(null);
 
-  // ScrollSpy to highlight active section in Navbar
+  // ScrollSpy via IntersectionObserver (zero forced layout / offsetTop thrashing)
   useEffect(() => {
-    const sectionIds = ['home', 'portfolio', 'services', 'about', 'pricing', 'contact'];
+    if (typeof IntersectionObserver === 'undefined') return undefined;
 
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + 250;
-
-      for (let i = sectionIds.length - 1; i >= 0; i--) {
-        const section = document.getElementById(sectionIds[i]);
-        if (section) {
-          const top = section.offsetTop;
-          if (scrollPosition >= top) {
-            setActiveSection(sectionIds[i]);
-            break;
+    const observed = new Set();
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveSection((prev) => (prev !== entry.target.id ? entry.target.id : prev));
           }
+        }
+      },
+      {
+        rootMargin: '-35% 0px -55% 0px',
+        threshold: 0,
+      }
+    );
+
+    const attachSections = () => {
+      for (const id of NAV_SECTION_IDS) {
+        const el = document.getElementById(id);
+        if (el && !observed.has(el)) {
+          observed.add(el);
+          intersectionObserver.observe(el);
         }
       }
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    attachSections();
+
+    const mainEl = document.querySelector('main');
+    const mutationObserver = mainEl
+      ? new MutationObserver(attachSections)
+      : null;
+    if (mutationObserver && mainEl) {
+      mutationObserver.observe(mainEl, { childList: true });
+    }
+
+    return () => {
+      intersectionObserver.disconnect();
+      if (mutationObserver) mutationObserver.disconnect();
+    };
   }, []);
 
-  const handleSelectCategory = (categorySlug) => {
+  const handleSelectCategory = useCallback((categorySlug) => {
     setTargetCategory(categorySlug);
-  };
+  }, []);
+
+  const handleResetCategoryTarget = useCallback(() => {
+    setTargetCategory(null);
+  }, []);
 
   return (
     <div className="portfolio-app-root">
@@ -55,42 +130,35 @@ export function App() {
         {/* Full-Screen Hero Video Slider */}
         <HeroSlider onSelectCategory={handleSelectCategory} />
 
-        {/* Studio Philosophy Intro */}
-        <IntroSection />
+        {/* Studio Philosophy & Story (Below Hero) */}
+        <DeferredSection id="about" className="section section-deep" minHeight={580}>
+          <AboutSection />
+        </DeferredSection>
 
         {/* Curated Portfolio & Categories */}
         <PortfolioSection
           selectedCategoryFromHero={targetCategory}
-          onResetCategoryTarget={() => setTargetCategory(null)}
+          onResetCategoryTarget={handleResetCategoryTarget}
         />
 
-        {/* Specialized Services */}
-        <ServicesSection onSelectCategory={handleSelectCategory} />
+        {/* Lazy-hydrated Below-the-Fold Sections */}
+        <DeferredSection id="pricing" className="section section-deep" minHeight={640}>
+          <PricingSection />
+        </DeferredSection>
 
-        {/* Behind the Lens About */}
-        <AboutSection />
+        <DeferredSection id="social-gallery" className="section section-dark" minHeight={460}>
+          <SocialGallery />
+        </DeferredSection>
 
-        {/* Skills & Technical Disciplines */}
-        <ExperienceSection />
-
-        {/* Pricing & Investment Packages */}
-        <PricingSection />
-
-        {/* Why Choose Us */}
-        <WhyChooseMe />
-
-        {/* Client Testimonials Carousel */}
-        <TestimonialsSection />
-
-        {/* Social / Instagram Gallery */}
-        <SocialGallery />
-
-        {/* Contact Section with Two Columns & WhatsApp generator */}
-        <ContactSection />
+        <DeferredSection id="contact" className="section section-dark" minHeight={680}>
+          <ContactSection />
+        </DeferredSection>
       </main>
 
-      {/* Advanced Footer */}
-      <Footer onSelectCategory={handleSelectCategory} />
+      {/* Compact Footer */}
+      <DeferredSection className="footer" minHeight={96}>
+        <Footer />
+      </DeferredSection>
 
       {/* Floating WhatsApp Action and Back to Top Button */}
       <WhatsAppButton />

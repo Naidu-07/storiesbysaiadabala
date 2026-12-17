@@ -17,7 +17,7 @@ export const portfolioCategories = [
     id: "wedding-photography",
     title: "Wedding Photography",
     slug: "wedding-photography",
-    coverImage: "/public/images/portfolio/weddings/wedding_cover.jpeg",
+    coverImage: "/images/portfolio/weddings/wedding_cover.jpeg",
     tagline: "Sacred vows, unfiltered tears, and timeless cultural grandeur.",
     shortDesc: "Complete documentary and fine-art coverage of pre-wedding ceremonies, wedding rituals, and reception celebrations.",
     photoCount: 42,
@@ -45,48 +45,48 @@ export const portfolioCategories = [
         // cover: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1000&q=85",
         images: [
           {
-            id: "img-w1-1",
-            url: "/public/images/portfolio/weddings/wedding_2.jpeg",
+            id: "img-w1-2",
+            url: "/images/portfolio/weddings/wedding_1.jpeg",
             aspect: "tall"
           },
           {
-            id: "img-w1-2",
-            url: "/public/images/portfolio/weddings/wedding_1.jpeg",
+            id: "img-w1-1",
+            url: "/images/portfolio/weddings/wedding_2.jpeg",
             aspect: "tall"
           },
           {
             id: "img-w1-3",
-            url: "/public/images/portfolio/weddings/wedding_3.jpeg",
+            url: "/images/portfolio/weddings/wedding_3.jpeg",
             aspect: "tall"
           },
           {
             id: "img-w1-4",
-            url: "/public/images/portfolio/weddings/wedding_4.jpeg",
+            url: "/images/portfolio/weddings/wedding_4.jpeg",
             aspect: "tall"
           },
           {
             id: "img-w1-5",
-            url: "/public/images/portfolio/weddings/wedding_5.jpeg",
+            url: "/images/portfolio/weddings/wedding_5.jpeg",
             aspect: "tall"
           },
           {
             id: "img-w1-6",
-            url: "/public/images/portfolio/weddings/wedding_6.jpeg",
+            url: "/images/portfolio/weddings/wedding_6.jpeg",
             aspect: "tall"
           },
           {
             id: "img-w1-7",
-            url: "/public/images/portfolio/weddings/wedding_7.jpeg",
+            url: "/images/portfolio/weddings/wedding_7.jpeg",
             aspect: "tall"
           },
           {
             id: "img-w1-8",
-            url: "/public/images/portfolio/weddings/wedding_8.jpeg",
+            url: "/images/portfolio/weddings/wedding_8.jpeg",
             aspect: "tall"
           },
           {
             id: "img-w1-9",
-            url: "/public/images/portfolio/weddings/wedding_9.jpeg", 
+            url: "/images/portfolio/weddings/wedding_9.jpeg", 
             aspect: "tall"
           }
         ]
@@ -97,7 +97,7 @@ export const portfolioCategories = [
     id: "bride-groom-portraits",
     title: "Bride & Groom Portraits",
     slug: "bride-groom-portraits",
-    coverImage: "/public/images/portfolio/bride_groom/bride_cover.jpeg",
+    coverImage: "/images/portfolio/bride_groom/bride_cover.jpeg",
     tagline: "Regal silhouettes, intimate glances, and couture details.",
     shortDesc: "Dedicated bridal and groom solo sessions plus intimate couple portraiture focusing on bespoke lighting, posture, and couture.",
     photoCount: 36,
@@ -174,23 +174,7 @@ export const portfolioCategories = [
         date: "October 2025",
         summary: "Dramatic mountain vistas, azure lake reflections, and stargazing portraits in the high Himalayas.",
         // cover: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=85",
-        images: [
-          {
-            id: "img-pw1-1",
-            url: "images/portfolio/prewedding/pre_1.jpeg",
-            aspect: "tall"
-          },
-          {
-            id: "img-pw1-2",
-            url: "images/portfolio/prewedding/pre_2.jpeg",
-            aspect: "tall"
-          },
-          {
-            id: "img-pw1-3",
-            url: "images/portfolio/prewedding/pre_3.jpeg",
-            aspect: "tall"
-          }
-        ]
+        images: []
       }
     ]
   },
@@ -224,36 +208,7 @@ export const portfolioCategories = [
         date: "December 2025",
         summary: "A lantern-lit surprise proposal followed by an intimate ring ceremony on traditional backwaters.",
         // cover: "https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=1000&q=85",
-        images: [
-          {
-            id: "img-eng-1",
-            url: "/images/portfolio/engagement/eng_1.jpeg",
-            caption: "The diamond ring exchange framed against floral bells",
-            alt: "Hands with engagement rings close up",
-            aspect: "tall"
-          },
-          {
-            id: "img-eng-2",
-            url: "/images/portfolio/engagement/eng_2.jpeg",
-            caption: "Pure joy the instant she said yes",
-            alt: "Couple cheering after proposal",
-            aspect:"tall"
-          },
-          {
-            id: "img-eng-3",
-            url: "/images/portfolio/engagement/eng_3.jpeg",
-            caption: "Pure joy the instant she said yes",
-            alt: "Couple cheering after proposal",
-            aspect: "tall"
-          },
-          {
-            id: "img-eng-4",
-            url: "/images/portfolio/engagement/eng_4.jpeg",
-            caption: "Pure joy the instant she said yes",
-            alt: "Couple cheering after proposal",
-            aspect: "tall"
-          }
-        ]
+        images: []
       }
     ]
   },
@@ -261,7 +216,7 @@ export const portfolioCategories = [
     id: "maternity-photography",
     title: "Maternity Photography",
     slug: "maternity-photography",
-    coverImage: "/public/images/portfolio/maternity/maternity_cover.jpeg",
+    coverImage: "/images/portfolio/Maternity/maternity_cover.jpeg",
     tagline: "Celebrating the miraculous beauty and gentle anticipation of motherhood.",
     shortDesc: "Tender, flattering, and timeless maternity portraits captured in studio luxury or ethereal outdoor landscapes.",
     photoCount: 24,
@@ -284,33 +239,33 @@ export const portfolioCategories = [
         cover: "https://images.unsplash.com/photo-1555252333-9f8e92e65df9?auto=format&fit=crop&w=1000&q=85",
         images: [
           {
-            id: "img-mat-1",
-            url: "/public/images/portfolio/maternity/maternity1.jpeg",
+            id: "img-mat-2",
+            url: "/images/portfolio/Maternity/maternity2.jpeg",
             aspect: "tall"
           },
           {
-            id: "img-mat-2",
-            url: "/public/images/portfolio/maternity/maternity2.jpeg",
+            id: "img-mat-1",
+            url: "/images/portfolio/Maternity/maternity1.jpeg",
             aspect: "tall"
           },
           {
             id: "img-mat-3",
-            url: "/public/images/portfolio/maternity/maternity3.jpeg",
+            url: "/images/portfolio/Maternity/maternity3.jpeg",
             aspect: "tall"
           },
           {
             id: "img-mat-4",
-            url: "/public/images/portfolio/maternity/maternity6.jpeg",
+            url: "/images/portfolio/Maternity/maternity6.jpeg",
             aspect: "tall"
           },
           {
             id: "img-mat-5",
-            url: "/public/images/portfolio/maternity/maternity7.jpeg",
+            url: "/images/portfolio/Maternity/maternity7.jpeg",
             aspect: "tall"
           },
           {
             id: "img-mat-6",
-            url: "/public/images/portfolio/maternity/maternity8.jpeg",
+            url: "/images/portfolio/Maternity/maternity8.jpeg",
             aspect: "tall"
           }
         ]
@@ -446,7 +401,7 @@ export const portfolioCategories = [
     id: "event-photography",
     title: "Birth Days & Events Photography",
     slug: "event-photography",
-    coverImage: "/public/images/portfolio/bday_events/event_cover.jpeg",
+    coverImage: "/images/portfolio/bday_events/event_cover.jpeg",
     tagline: "Capturing high-energy celebrations, galas, and momentous milestones.",
     shortDesc: "Comprehensive photo and video coverage for milestone birthdays, corporate galas, award nights, and concerts.",
     startingPrice: "₹25,000",
@@ -471,7 +426,7 @@ export const portfolioCategories = [
         location: "Hyderabad, India",
         date: "December 2023",
         summary: "An electrifying evening of champagne toasts, live jazz, and rooftop celebrations overlooking the coast.",
-        cover: "/public/images/portfolio/bday_events/event1.jpeg",
+        cover: "/images/portfolio/bday_events/event1.jpeg",
         images: [
           {
             id: "img-eve-4",

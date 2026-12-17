@@ -1,7 +1,9 @@
 import React, { useEffect } from 'react';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ResponsiveImage } from './ResponsiveImage';
+import { prefetchImage } from '../utils/imageHelper';
 
-export const Lightbox = ({
+export const Lightbox = React.memo(({
   isOpen,
   images = [],
   currentIndex = 0,
@@ -10,12 +12,10 @@ export const Lightbox = ({
   onNext
 }) => {
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) return undefined;
 
-    // Lock body scroll
     document.body.classList.add('modal-open');
 
-    // Keyboard navigation
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         onClose();
@@ -33,6 +33,16 @@ export const Lightbox = ({
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, onClose, onPrev, onNext]);
+
+  // Smartly prefetch adjacent high-resolution photographs while viewing in Lightbox
+  useEffect(() => {
+    if (!isOpen || images.length <= 1) return;
+    const targetW = typeof window !== 'undefined' && window.innerWidth <= 768 ? 1280 : 1920;
+    const nextIdx = (currentIndex + 1) % images.length;
+    const prevIdx = (currentIndex - 1 + images.length) % images.length;
+    if (images[nextIdx]?.url) prefetchImage(images[nextIdx].url, targetW);
+    if (images[prevIdx]?.url) prefetchImage(images[prevIdx].url, targetW);
+  }, [isOpen, currentIndex, images]);
 
   if (!isOpen || images.length === 0) return null;
 
@@ -73,12 +83,19 @@ export const Lightbox = ({
         </button>
       )}
 
-      {/* Main Image Stage */}
+      {/* Main Image Stage (Full-Resolution View) */}
       <div className="lightbox-content-wrapper">
-        <img
+        <ResponsiveImage
+          key={currentImage.id || currentImage.url}
           src={currentImage.url}
           alt={currentImage.alt || 'Photography showcase'}
           className="lightbox-image"
+          sizes="(max-width: 768px) 95vw, 90vw"
+          maxWidth={2560}
+          defaultWidth={1920}
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
         />
 
         <div className="lightbox-meta">
@@ -107,4 +124,6 @@ export const Lightbox = ({
       )}
     </div>
   );
-};
+});
+
+Lightbox.displayName = 'Lightbox';
