@@ -542,6 +542,11 @@
     height: 100dvh;
     min-height: 540px;
   }
+  .hero-media-wrapper,
+  .hero-overlay {
+    top: var(--nav-height);
+    height: calc(100% - var(--nav-height));
+  }
   .hero-video,
   .hero-fallback-img,
   .hero-slide.active .hero-video,
@@ -3105,15 +3110,35 @@
   }
 
   .form-row.form-row-paired {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+
+  .form-group {
+    min-width: 0;
   }
 
   .form-input,
   .form-select,
   .form-textarea {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     padding: 10px 11px;
     font-size: 0.88rem;
+  }
+
+  .form-input[type='date'] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    min-height: 44px;
+    line-height: 1.4;
+    text-align: left;
+  }
+
+  .form-select {
+    min-height: 44px;
   }
 
   .form-textarea {
