@@ -35,15 +35,14 @@
     ],
     "prefix": "/optimized/hero/hero_4"
   },
-  "/images/hero/hero_split_right.jpg": {
-    "w": 1024,
-    "h": 683,
+  "/images/logo.png": {
+    "w": 640,
+    "h": 159,
     "widths": [
       480,
-      768,
-      1024
+      640
     ],
-    "prefix": "/optimized/hero/hero_split_right"
+    "prefix": "/optimized/logo"
   },
   "/images/portfolio/Editing/editing_cover.png": {
     "w": 1672,
@@ -149,18 +148,6 @@
       2560
     ],
     "prefix": "/optimized/portfolio/baby/b1"
-  },
-  "/images/portfolio/baby/b10.jpeg": {
-    "w": 4240,
-    "h": 2832,
-    "widths": [
-      480,
-      768,
-      1280,
-      1920,
-      2560
-    ],
-    "prefix": "/optimized/portfolio/baby/b10"
   },
   "/images/portfolio/baby/b2.jpeg": {
     "w": 7008,
@@ -424,57 +411,6 @@
       2158
     ],
     "prefix": "/optimized/portfolio/prewedding/pre_cover"
-  },
-  "/images/portfolio/self/editing_cover.png": {
-    "w": 1672,
-    "h": 941,
-    "widths": [
-      480,
-      768,
-      1280,
-      1672
-    ],
-    "prefix": "/optimized/portfolio/self/editing_cover"
-  },
-  "/images/portfolio/self/kavya.jpeg": {
-    "w": 902,
-    "h": 1599,
-    "widths": [
-      480,
-      768,
-      902
-    ],
-    "prefix": "/optimized/portfolio/self/kavya"
-  },
-  "/images/portfolio/self/naidu.jpeg": {
-    "w": 1066,
-    "h": 1600,
-    "widths": [
-      480,
-      768,
-      1066
-    ],
-    "prefix": "/optimized/portfolio/self/naidu"
-  },
-  "/images/portfolio/self/nani.jpeg": {
-    "w": 1080,
-    "h": 1446,
-    "widths": [
-      480,
-      768,
-      1080
-    ],
-    "prefix": "/optimized/portfolio/self/nani"
-  },
-  "/images/portfolio/self/ramu.jpeg": {
-    "w": 1093,
-    "h": 1438,
-    "widths": [
-      480,
-      768,
-      1093
-    ],
-    "prefix": "/optimized/portfolio/self/ramu"
   },
   "/images/portfolio/self/sai_1.jpeg": {
     "w": 2048,

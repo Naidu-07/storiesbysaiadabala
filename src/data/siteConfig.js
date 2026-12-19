@@ -45,17 +45,6 @@ export const siteConfig = {
     { label: "Happy Couples & Clients", value: "99%", detail: "Five-star client satisfaction rate" },
   ],
 
-  // Skills & Creative Proficiencies
-  skills: [
-    { name: "Wedding Photography", level: 98, description: "Candid moments, grand rituals & timeless portraits" },
-    { name: "Candid & Documentary", level: 95, description: "Unobtrusive capture of raw, authentic emotions" },
-    { name: "Cinematic Videography", level: 92, description: "4K anamorphic camera movement & cinematic sound design" },
-    { name: "Editorial & Portraiture", level: 94, description: "Bespoke lighting, fashion-forward composition" },
-    { name: "Color Grading & Fine Art", level: 96, description: "Custom vintage & cinematic film looks" },
-    { name: "High-End Retouching", level: 93, description: "Natural skin texture, frequency separation & cleanup" },
-    { name: "Handcrafted Album Design", level: 90, description: "Italian leather & archival linen heirloom albums" },
-  ],
-
   // Full-Screen Hero Slider (4+ Cinematic Slides)
   // Uses high-quality cinematic video clips with dependable fallback photography
   heroSlides: [
@@ -115,47 +104,8 @@ export const siteConfig = {
     ],
     signatureName: "SAI ADABALA",
     signatureTitle: "Founder & Creative Director",
-    featuredImage: "/images/portfolio/self/sai_1.jpeg",
-    studioDetailImages: [
-      "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=600&q=80",
-      "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=600&q=80",
-      "https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=600&q=80"
-    ]
+    featuredImage: "/images/portfolio/self/sai_1.jpeg"
   },
-
-  // Why Choose Us Points
-  whyChooseUs: [
-    {
-      title: "Personalized Photography Experience",
-      description: "We take on a limited number of commissions each year to ensure every couple and project receives our undivided attention and creative vision.",
-      icon: "Sparkles"
-    },
-    {
-      title: "Cinematic & Emotional Storytelling",
-      description: "Balancing unobtrusive photojournalism with magazine-worthy editorial portraits for an authentic, breathtaking record of your day.",
-      icon: "Film"
-    },
-    {
-      title: "Masterful Color Grading & Retouching",
-      description: "Proprietary film emulation profiles and organic skin-tone processing that feel warm, timeless, and free from passing filters.",
-      icon: "Palette"
-    },
-    {
-      title: "Obsessive Attention to Detail",
-      description: "From morning heirloom jewelry and fleeting family glances to night revelry, no nuance escapes our calibrated lenses.",
-      icon: "Eye"
-    },
-    {
-      title: "Archival Heirloom Deliverables",
-      description: "Full-resolution master galleries, handcrafted Italian leather albums, and 4K master video cuts delivered on custom wooden drives.",
-      icon: "Award"
-    },
-    {
-      title: "Seamless & Transparent Communication",
-      description: "Clear timelines, pre-event moodboarding, prompt WhatsApp coordination, and zero hidden costs from initial inquiry to final delivery.",
-      icon: "MessageSquare"
-    }
-  ],
 
   // Instagram / Social Showcase Grid
   instagramFeed: [

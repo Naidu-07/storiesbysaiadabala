@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Maximize2, ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Maximize2 } from 'lucide-react';
 import { ResponsiveImage } from './ResponsiveImage';
 import { prefetchImage } from '../utils/imageHelper';
 
@@ -112,46 +112,6 @@ const GalleryTile = React.memo(({ img, idx, total, forceLoad, scrollRootRef, onP
 GalleryTile.displayName = 'GalleryTile';
 
 export const ProjectGallery = React.memo(({ images = [], scrollRootRef, onPhotoClick }) => {
-  const [mobileIdx, setMobileIdx] = useState(0);
-  const trackRef = useRef(null);
-  const scrollRafRef = useRef(null);
-
-  useEffect(() => {
-    setMobileIdx(0);
-    if (trackRef.current) {
-      trackRef.current.scrollTo({ left: 0, behavior: 'auto' });
-    }
-    return () => {
-      if (scrollRafRef.current !== null) {
-        window.cancelAnimationFrame(scrollRafRef.current);
-      }
-    };
-  }, [images]);
-
-  const goToMobileSlide = useCallback((targetIdx) => {
-    const track = trackRef.current;
-    if (!track || images.length === 0) return;
-    const clamped = Math.max(0, Math.min(targetIdx, images.length - 1));
-    const slide = track.children[clamped];
-    if (slide) {
-      track.scrollTo({ left: slide.offsetLeft, behavior: 'smooth' });
-      setMobileIdx(clamped);
-    }
-  }, [images.length]);
-
-  const handleTrackScroll = useCallback(() => {
-    if (scrollRafRef.current !== null) return;
-    scrollRafRef.current = window.requestAnimationFrame(() => {
-      scrollRafRef.current = null;
-      const track = trackRef.current;
-      if (!track || !track.children.length) return;
-      const w = track.clientWidth || 1;
-      const idx = Math.round(track.scrollLeft / w);
-      const clamped = Math.max(0, Math.min(idx, images.length - 1));
-      setMobileIdx((prev) => (prev !== clamped ? clamped : prev));
-    });
-  }, [images.length]);
-
   if (!images || images.length === 0) {
     return (
       <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
@@ -162,13 +122,10 @@ export const ProjectGallery = React.memo(({ images = [], scrollRootRef, onPhotoC
 
   return (
     <div className="project-gallery-wrap">
-      {/* Desktop: Masonry Grid; Mobile <= 768px: Single-Image Horizontal Slider */}
       <div
-        ref={trackRef}
         className="gallery-masonry"
         role="region"
         aria-label="Photo Gallery"
-        onScroll={handleTrackScroll}
       >
         {images.map((img, idx) => (
           <GalleryTile
@@ -176,45 +133,12 @@ export const ProjectGallery = React.memo(({ images = [], scrollRootRef, onPhotoC
             img={img}
             idx={idx}
             total={images.length}
-            forceLoad={idx <= mobileIdx + 1}
+            forceLoad={false}
             scrollRootRef={scrollRootRef}
             onPhotoClick={onPhotoClick}
           />
         ))}
       </div>
-
-      {/* Mobile-only "Slide to view more" footer & counter */}
-      {images.length > 1 && (
-        <div className="gallery-mobile-slider-footer">
-          <p className="gallery-mobile-slide-hint">Slide to view more</p>
-
-          <div className="gallery-mobile-slider-nav">
-            <button
-              type="button"
-              className="category-slider-arrow"
-              onClick={() => goToMobileSlide(mobileIdx - 1)}
-              disabled={mobileIdx === 0}
-              aria-label="Previous Gallery Photo"
-            >
-              <ChevronLeft size={18} />
-            </button>
-
-            <span className="gallery-mobile-slide-counter">
-              {String(mobileIdx + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}
-            </span>
-
-            <button
-              type="button"
-              className="category-slider-arrow"
-              onClick={() => goToMobileSlide(mobileIdx + 1)}
-              disabled={mobileIdx === images.length - 1}
-              aria-label="Next Gallery Photo"
-            >
-              <ChevronRight size={18} />
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 });
